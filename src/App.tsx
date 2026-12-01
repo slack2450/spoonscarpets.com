@@ -65,6 +65,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const refParam = new URLSearchParams(window.location.search).get("pub");
     fetch(catalogUrl())
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -72,7 +73,6 @@ export default function App() {
       })
       .then((data) => {
         setCatalog(data);
-        const refParam = new URLSearchParams(window.location.search).get("pub");
         if (refParam) {
           const match = data.pubs.find((p) => p.ref === refParam);
           if (match) setSelected(match);
@@ -82,6 +82,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!catalog) return;
     const url = new URL(window.location.href);
     if (selected) {
       url.searchParams.set("pub", selected.ref);
@@ -93,7 +94,7 @@ export default function App() {
       document.title = "SpoonsCarpets.com - Every Wetherspoons carpet";
     }
     window.history.replaceState(null, "", url.toString());
-  }, [selected]);
+  }, [catalog, selected]);
 
   useEffect(() => {
     if (!selected) return;
